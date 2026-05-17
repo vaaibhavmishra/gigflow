@@ -1,0 +1,48 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: gigflow-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - gigflow
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: gigflow-server
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - MONGO_URI=mongodb://mongo:27017/gigflow
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-key-not-for-production-use}
+      - JWT_EXPIRES_IN=7d
+      - NODE_ENV=production
+      - CLIENT_URL=http://localhost:3000
+    depends_on:
+      - mongo
+    networks:
+      - gigflow
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: gigflow-client
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+    networks:
+      - gigflow
+
+volumes:
+  mongo-data:
+
+networks:
+  gigflow:
+    driver: bridge
