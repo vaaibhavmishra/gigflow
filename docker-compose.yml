@@ -20,7 +20,7 @@ services:
       - JWT_SECRET=${JWT_SECRET}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-7d}
       - NODE_ENV=production
-      - CLIENT_URL=${DOMAIN}
+      - CLIENT_URL=https://${DOMAIN}
     depends_on:
       - mongo
     networks:
@@ -44,6 +44,8 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
       - caddy-data:/data
